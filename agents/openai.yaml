@@ -1,0 +1,4 @@
+interface:
+  display_name: "提示词工匠"
+  short_description: "根据目标、素材或生成结果交付简洁准确、可直接确认使用的提示词"
+  default_prompt: "使用 $prompt-crafter 根据我的目标和材料写一条简洁准确的提示词，完整展示后停止，等待我确认。"
