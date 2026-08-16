@@ -10,6 +10,9 @@ OPENAI_YAML_TEXT = (SKILL_ROOT / "agents" / "openai.yaml").read_text(
 IMAGE_TEXT = (SKILL_ROOT / "references" / "image-generation.md").read_text(
     encoding="utf-8"
 )
+PROMPT_FORMATS_TEXT = (
+    SKILL_ROOT / "references" / "prompt-formats.md"
+).read_text(encoding="utf-8")
 PERFORMANCE_TEXT = (
     SKILL_ROOT / "references" / "character-performance.md"
 ).read_text(encoding="utf-8")
@@ -104,8 +107,9 @@ class PromptCrafterContractTests(unittest.TestCase):
         for fragment in (
             "代码实现参考视觉",
             "仍然先服务观看者",
-            "提示词直接描述这件成品",
-            "不写代码、HTML、CSS、后续复刻或内部制作流程",
+            "提示词只描述这件成品本身",
+            "幕后实现语境属于 Prompt Crafter 的内部判断",
+            "不以排除备选工具或格式的句子出现",
             "只有目标平台确认会读取链接时，URL 才能承担素材输入",
         ):
             with self.subTest(fragment=fragment):
@@ -121,6 +125,43 @@ class PromptCrafterContractTests(unittest.TestCase):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, IMAGE_TEXT)
 
+    def test_generic_prompts_consume_context_without_a_fill_in_form(self) -> None:
+        for fragment in (
+            "“通用提示词”本身不等于变量模板",
+            "直接读取这些输入并自行完成开放判断的上下文感知指令",
+            "不改造成待用户填写的变量",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, SKILL_TEXT)
+
+        for fragment in (
+            "用户只说“通用提示词”",
+            "不建立待用户逐项填写的输入表单",
+            "不自动意味着占位符",
+            "不让用户重新逐项填写",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, PROMPT_FORMATS_TEXT)
+
+    def test_internal_checks_do_not_become_downstream_retry_workflows(self) -> None:
+        for fragment in (
+            "Prompt Crafter 自身的检查留在提示词外",
+            "不是下游任务的一部分",
+            "自检、评分、重试、重新生成或自动修复",
+            "自身的分类、检查和设计级静态测试不作为默认交付内容",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, SKILL_TEXT)
+
+        for fragment in (
+            "不以排除项、检查步骤或返工动作写给图像模型",
+            "Prompt Crafter 交付前自查",
+            "不是图像模型的任务",
+            "自检、评分、重试、重新生成或自动修复流程",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, IMAGE_TEXT)
+
     def test_performance_uses_confirmed_character_evidence(self) -> None:
         for fragment in (
             "只读取用户当前确认、项目真源或素材能够直接支持的内容",
@@ -130,6 +171,24 @@ class PromptCrafterContractTests(unittest.TestCase):
         ):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, PERFORMANCE_TEXT)
+
+    def test_simple_natural_actions_preserve_user_abstraction(self) -> None:
+        for fragment in (
+            "普通动作本身不构成人物表演需求",
+            "保持用户原本的描述层级",
+            "不把“自然”拆成身体部位、受力、惯性、联动或形变说明",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, SKILL_TEXT)
+
+        for fragment in (
+            "按用户原本的概括层级写出行动者、动作和必要结束状态",
+            "让视频模型决定身体怎样协调以及次级部件怎样响应",
+            "不把成片的后续用途或另一个系统待解决的问题变成编舞",
+            "不为证明“自然”而逐项加入",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, VIDEO_TEXT)
 
     def test_video_modes_remain_observably_distinct(self) -> None:
         for fragment in (
